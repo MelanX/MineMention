@@ -1,15 +1,41 @@
-buildscript {
-    apply from: 'https://moddingx.github.io/ModUtils/v5/buildscript.gradle', to: buildscript
+plugins {
+    id 'org.moddingx.modgradle.meta' version '5.0.4'
 }
-
-apply from: 'https://moddingx.github.io/ModUtils/v5/mod.gradle'
 
 repositories {
     maven { url = "https://maven.moddingx.org/" }
 }
 
-dependencies {
-    annotationProcessor fg.deobf('org.moddingx:LibX:1.20.1-5.0.1')
+mod.configure {
+    modid "minemention"
+    group "io.github.noeppi_noeppi.mods"
+    versioning {
+            base "4.0"
+            maven "https://maven.melanx.de/release"
+    }
 
-    implementation fg.deobf('org.moddingx:LibX:1.20.1-5.0.1')
+    neoforge "21.1.118"
+
+    license "The Apache License, Version 2.0"
+    github "ChaoticTrials/MineMention"
+
+    artifacts {
+        sources {
+            publishToRepositories()
+        }
+    }
+
+    publishing {
+        maven {
+            name 'melanx'
+            url 'https://maven.melanx.de/release'
+            credentials(PasswordCredentials)
+        }
+    }
+}
+
+dependencies {
+    annotationProcessor "org.moddingx:LibX:1.21.1-6.0.6"
+
+    implementation "org.moddingx:LibX:1.21.1-6.0.6"
 }

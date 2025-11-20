@@ -11,7 +11,7 @@ import java.util.function.Predicate;
 public interface SpecialMention {
 
     /**
-     * Gets the description tooltip that is displayed when hovering the suggestion.
+     * Gets the description tooltip displayed when hovering the suggestion.
      */
     Component description();
 
@@ -22,7 +22,7 @@ public interface SpecialMention {
     Predicate<ServerPlayer> selectPlayers(ServerPlayer sender);
 
     /**
-     * Returns whether the mention is available. For example a mod that adds teams could
+     * Returns whether the mention is available. For example, a mod that adds teams could
      * create a mention that is only available when in a team.
      * Whenever this changes, call SpecialMentions.notifyAvailabilityChange
      */

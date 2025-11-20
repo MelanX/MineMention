@@ -1,6 +1,7 @@
 package io.github.noeppi_noeppi.mods.minemention;
 
 import com.google.common.collect.ImmutableList;
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.brigadier.StringReader;
@@ -20,17 +21,17 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.client.event.RenderGuiOverlayEvent;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.common.ForgeHooks;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.ServerChatEvent;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.api.distmarker.OnlyIn;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.common.CommonHooks;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.ServerChatEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.moddingx.libx.event.ConfigLoadedEvent;
 import org.moddingx.libx.render.RenderHelper;
 import org.moddingx.libx.util.game.ComponentUtil;
@@ -53,8 +54,8 @@ public class EventListener {
     }
     
     @SubscribeEvent
-    public void serverTick(TickEvent.LevelTickEvent event) {
-        if (this.needsUpdate && event.phase == TickEvent.Phase.START && event.level instanceof ServerLevel level) {
+    public void serverTick(LevelTickEvent.Pre event) {
+        if (this.needsUpdate && event.getLevel() instanceof ServerLevel level) {
             this.needsUpdate = false;
             for (ServerPlayer player : level.getServer().getPlayerList().getPlayers()) {
                 MineMention.getNetwork().updateSpecialMentions(player);
@@ -97,7 +98,7 @@ public class EventListener {
                         if (event.getPlayer() != player) {
                             playersToPing.add(player);
                         }
-                        text = text.append(ForgeHooks.newChatWithLinks(current.toString()));
+                        text = text.append(CommonHooks.newChatWithLinks(current.toString()));
                         current = new StringBuilder();
                         text = text.append(Component.literal("@" + mentionStr)
                                 .withStyle(MentionType.PLAYER.getStyle())
@@ -111,7 +112,7 @@ public class EventListener {
                     }
                 } else {
                     mentions.add(mention);
-                    text = text.append(ForgeHooks.newChatWithLinks(current.toString()));
+                    text = text.append(CommonHooks.newChatWithLinks(current.toString()));
                     current = new StringBuilder();
                     text = text.append(Component.literal("@" + mentionStr)
                             .withStyle(MentionType.GROUP.getStyle())
@@ -125,7 +126,7 @@ public class EventListener {
                 current.append(chr);
             }
         }
-        text = text.append(ForgeHooks.newChatWithLinks(current.toString()));
+        text = text.append(CommonHooks.newChatWithLinks(current.toString()));
 
         MutableComponent tooltip = Component.translatable("minemention.reply");
         if (mentions.isEmpty()) {
@@ -157,18 +158,19 @@ public class EventListener {
     
     @SubscribeEvent
     @OnlyIn(Dist.CLIENT)
-    public void renderChat(RenderGuiOverlayEvent.Post event) {
+    public void renderChat(RenderGuiLayerEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (MineMentionClientConfig.displayLocation == MineMentionClientConfig.DisplayLocation.HIDDEN) return;
-        if (VanillaGuiOverlay.CHAT_PANEL.id().equals(event.getOverlay().id()) && mc.screen instanceof ChatScreen) {
+        if (VanillaGuiLayers.CHAT.equals(event.getName()) && mc.screen instanceof ChatScreen) {
             PoseStack poseStack = event.getGuiGraphics().pose();
             poseStack.pushPose();
             Font font = mc.font;
             int width = font.width(ClientMentions.getCurrentDefault());
+            Window window = Minecraft.getInstance().getWindow();
             if (MineMentionClientConfig.displayLocation == MineMentionClientConfig.DisplayLocation.LEFT) {
-                poseStack.translate(2, event.getWindow().getGuiScaledHeight() - (2 * (font.lineHeight + 6)), 0);
+                poseStack.translate(2, window.getGuiScaledHeight() - (2 * (font.lineHeight + 6)), 0);
             } else {
-                poseStack.translate(event.getWindow().getGuiScaledWidth() - (width + 6), event.getWindow().getGuiScaledHeight() - (2 * (font.lineHeight + 6)), 0);
+                poseStack.translate(window.getGuiScaledWidth() - (width + 6), window.getGuiScaledHeight() - (2 * (font.lineHeight + 6)), 0);
             }
             RenderSystem.enableBlend();
             RenderSystem.defaultBlendFunc();

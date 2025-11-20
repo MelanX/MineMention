@@ -7,10 +7,10 @@ import io.github.noeppi_noeppi.mods.minemention.mentions.NearMention;
 import io.github.noeppi_noeppi.mods.minemention.mentions.NoneMention;
 import io.github.noeppi_noeppi.mods.minemention.network.MineMentionNetwork;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.neoforge.common.NeoForge;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.moddingx.libx.mod.ModX;
@@ -27,15 +27,15 @@ public final class MineMention extends ModX {
         instance = this;
         network = new MineMentionNetwork(this);
         
-        MinecraftForge.EVENT_BUS.register(new EventListener());
+        NeoForge.EVENT_BUS.register(new EventListener());
     }
 
     @Override
     protected void setup(FMLCommonSetupEvent fmlCommonSetupEvent) {
-        SpecialMentions.registerMention(new ResourceLocation(this.modid, "none"), null, NoneMention.INSTANCE);
-        SpecialMentions.registerMention(new ResourceLocation(this.modid, "everyone"), "everyone", EveryoneMention.INSTANCE);
-        SpecialMentions.registerMention(new ResourceLocation(this.modid, "here"), "here", HereMention.INSTANCE);
-        SpecialMentions.registerMention(new ResourceLocation(this.modid, "near"), "near", NearMention.INSTANCE);
+        SpecialMentions.registerMention(ResourceLocation.fromNamespaceAndPath(this.modid, "none"), null, NoneMention.INSTANCE);
+        SpecialMentions.registerMention(ResourceLocation.fromNamespaceAndPath(this.modid, "everyone"), "everyone", EveryoneMention.INSTANCE);
+        SpecialMentions.registerMention(ResourceLocation.fromNamespaceAndPath(this.modid, "here"), "here", HereMention.INSTANCE);
+        SpecialMentions.registerMention(ResourceLocation.fromNamespaceAndPath(this.modid, "near"), "near", NearMention.INSTANCE);
     }
 
     @Override
